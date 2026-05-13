@@ -1,0 +1,17 @@
+*** Using Compiler 'V6.10.1', folder: 'C:\Keil_v5\ARM\ARMCLANG\Bin'
+Build target 'wheelchair_ti'
+error: 1 error generated.
+ArmClang.exe: error: unable to remove file: permission denied
+s/main.o': 'permission denied'
+compiling main.c...
+error: unable to rename temporary './objects/platform_mspm0-345be942.o.tmp' to output file './objects/platform_mspm0.o': 'permission denied'
+1 error generated.
+ArmClang.exe: error: unable to remove file: permission denied
+compiling platform_mspm0.c...
+error: unable to rename temporary './objects/ti_msp_dl_config-4dd99840.o.tmp' to output file './objects/ti_msp_dl_config.o': 'permission denied'
+1 error generated.
+ArmClang.exe: error: unable to remove file: permission denied
+compiling ti_msp_dl_config.c...
+".\Objects\wheelchair_ti.axf" - 6 Error(s), 0 Warning(s).
+Target not created.
+Build Time Elapsed:  00:00:04
