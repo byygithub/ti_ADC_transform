@@ -15,7 +15,7 @@ typedef struct {
 } AppControlConfig;
 
 #define JOY_CENTER  2048U
-#define DEADZONE    200U
+#define DEADZONE    150U
 #define DEV_DOWN    1500U
 #define DEV_UP      500U
 

@@ -18,6 +18,7 @@ bool Platform_adcRead(PlatformAdcSample *sample);
 void Platform_dacWrite(uint16_t dac_x, uint16_t dac_y);
 void Platform_uartDebugPrint(const char *msg);
 void Platform_uartDebugRaw(const uint8_t *data, uint32_t len);
+void Platform_uartCmdSendChar(char ch);
 void Platform_delayMs(uint32_t ms);
 const char *Platform_lastError(void);
 

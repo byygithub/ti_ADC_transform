@@ -88,6 +88,30 @@ extern "C" {
 #define TIMER_0_INST_INT_IRQN                                   (TIMA0_INT_IRQn)
 #define TIMER_0_INST_LOAD_VALUE                                         (19530U)
 
+/* Defines for PWM_DAC_X (PA18 via TIMG7 CCP1) */
+#define PWM_DAC_X_INST                                                    (TIMG7)
+#define PWM_DAC_X_INST_IRQHandler                                TIMG7_IRQHandler
+#define PWM_DAC_X_INST_INT_IRQN                                  (TIMG7_INT_IRQn)
+#define PWM_DAC_X_INST_CLK_FREQ                                           10000000
+#define PWM_DAC_X_INST_LOAD_VALUE                                         (4095U)
+#define GPIO_PWM_DAC_X_PORT                                                GPIOA
+#define GPIO_PWM_DAC_X_PIN                                        DL_GPIO_PIN_18
+#define GPIO_PWM_DAC_X_IOMUX                                      (IOMUX_PINCM40)
+#define GPIO_PWM_DAC_X_IOMUX_FUNC                  IOMUX_PINCM40_PF_TIMG7_CCP1
+#define GPIO_PWM_DAC_X_IDX                                   DL_TIMER_CC_1_INDEX
+
+/* Defines for PWM_DAC_Y (PB18 via TIMA1 CCP1) */
+#define PWM_DAC_Y_INST                                                    (TIMA1)
+#define PWM_DAC_Y_INST_IRQHandler                                TIMA1_IRQHandler
+#define PWM_DAC_Y_INST_INT_IRQN                                  (TIMA1_INT_IRQn)
+#define PWM_DAC_Y_INST_CLK_FREQ                                           40000000
+#define PWM_DAC_Y_INST_LOAD_VALUE                                         (4095U)
+#define GPIO_PWM_DAC_Y_PORT                                                GPIOB
+#define GPIO_PWM_DAC_Y_PIN                                        DL_GPIO_PIN_18
+#define GPIO_PWM_DAC_Y_IOMUX                                      (IOMUX_PINCM44)
+#define GPIO_PWM_DAC_Y_IOMUX_FUNC                  IOMUX_PINCM44_PF_TIMA1_CCP1
+#define GPIO_PWM_DAC_Y_IDX                                   DL_TIMER_CC_1_INDEX
+
 
 
 
@@ -127,14 +151,14 @@ extern "C" {
 #define UART_1_INST_FREQUENCY                                           40000000
 #define UART_1_INST_IRQHandler                                  UART1_IRQHandler
 #define UART_1_INST_INT_IRQN                                      UART1_INT_IRQn
-#define GPIO_UART_1_RX_PORT                                                GPIOA
-#define GPIO_UART_1_TX_PORT                                                GPIOA
-#define GPIO_UART_1_RX_PIN                                        DL_GPIO_PIN_18
-#define GPIO_UART_1_TX_PIN                                        DL_GPIO_PIN_17
-#define GPIO_UART_1_IOMUX_RX                                     (IOMUX_PINCM40)
-#define GPIO_UART_1_IOMUX_TX                                     (IOMUX_PINCM39)
-#define GPIO_UART_1_IOMUX_RX_FUNC                      IOMUX_PINCM40_PF_UART1_RX
-#define GPIO_UART_1_IOMUX_TX_FUNC                      IOMUX_PINCM39_PF_UART1_TX
+#define GPIO_UART_1_RX_PORT                                                GPIOB
+#define GPIO_UART_1_TX_PORT                                                GPIOB
+#define GPIO_UART_1_RX_PIN                                         DL_GPIO_PIN_7
+#define GPIO_UART_1_TX_PIN                                         DL_GPIO_PIN_6
+#define GPIO_UART_1_IOMUX_RX                                    (IOMUX_PINCM24)
+#define GPIO_UART_1_IOMUX_TX                                    (IOMUX_PINCM23)
+#define GPIO_UART_1_IOMUX_RX_FUNC                      IOMUX_PINCM24_PF_UART1_RX
+#define GPIO_UART_1_IOMUX_TX_FUNC                      IOMUX_PINCM23_PF_UART1_TX
 #define UART_1_BAUD_RATE                                                (115200)
 #define UART_1_IBRD_40_MHZ_115200_BAUD                                      (21)
 #define UART_1_FBRD_40_MHZ_115200_BAUD                                      (45)
@@ -303,6 +327,8 @@ void SYSCFG_DL_initPower(void);
 void SYSCFG_DL_GPIO_init(void);
 void SYSCFG_DL_SYSCTL_init(void);
 void SYSCFG_DL_TIMER_0_init(void);
+void SYSCFG_DL_PWM_DAC_X_init(void);
+void SYSCFG_DL_PWM_DAC_Y_init(void);
 void SYSCFG_DL_I2C_0_init(void);
 void SYSCFG_DL_UART_0_init(void);
 void SYSCFG_DL_UART_1_init(void);

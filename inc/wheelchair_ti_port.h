@@ -8,7 +8,7 @@
  * - UART_1: command input
  * - UART_0: debug output
  * - ADC1 MEM0/MEM1: joystick X/Y (MEM1 requires enabling 2nd channel in SysConfig)
- * - DAC instances must be added in SysConfig and mapped below.
+ * - Platform_dacWrite is implemented with PWM_DAC (TIMA1 CCP0/CCP1).
  */
 
 #ifndef WC_UART_CMD_INST
@@ -33,8 +33,5 @@
 
 #define WC_ADC_MEM_X ADC1_ADCMEM_ADC_Channel0
 #define WC_ADC_MEM_Y ADC1_ADCMEM_ADC_Channel1
-
-#define WC_DAC_X_INST DAC0_INST
-#define WC_DAC_Y_INST DAC0_INST
 
 #endif

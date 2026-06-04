@@ -41,6 +41,8 @@
 #include "ti_msp_dl_config.h"
 
 DL_TimerA_backupConfig gTIMER_0Backup;
+DL_TimerG_backupConfig gPWM_DAC_XBackup;
+DL_TimerA_backupConfig gPWM_DAC_YBackup;
 
 /*
  *  ======== SYSCFG_DL_init ========
@@ -53,6 +55,8 @@ SYSCONFIG_WEAK void SYSCFG_DL_init(void)
     /* Module-Specific Initializations*/
     SYSCFG_DL_SYSCTL_init();
     SYSCFG_DL_TIMER_0_init();
+    SYSCFG_DL_PWM_DAC_X_init();
+    SYSCFG_DL_PWM_DAC_Y_init();
     /* PA28 is reused as ADC input; disable I2C init to avoid mux conflict. */
     SYSCFG_DL_UART_0_init();
     SYSCFG_DL_UART_1_init();
@@ -61,6 +65,8 @@ SYSCONFIG_WEAK void SYSCFG_DL_init(void)
     SYSCFG_DL_SYSTICK_init();
     /* Ensure backup structures have no valid state */
 	gTIMER_0Backup.backupRdy 	= false;
+	gPWM_DAC_XBackup.backupRdy 	= false;
+	gPWM_DAC_YBackup.backupRdy 	= false;
 
 
 }
@@ -73,6 +79,8 @@ SYSCONFIG_WEAK bool SYSCFG_DL_saveConfiguration(void)
     bool retStatus = true;
 
 	retStatus &= DL_TimerA_saveConfiguration(TIMER_0_INST, &gTIMER_0Backup);
+	retStatus &= DL_TimerG_saveConfiguration(PWM_DAC_X_INST, &gPWM_DAC_XBackup);
+	retStatus &= DL_TimerA_saveConfiguration(PWM_DAC_Y_INST, &gPWM_DAC_YBackup);
 
     return retStatus;
 }
@@ -83,6 +91,8 @@ SYSCONFIG_WEAK bool SYSCFG_DL_restoreConfiguration(void)
     bool retStatus = true;
 
 	retStatus &= DL_TimerA_restoreConfiguration(TIMER_0_INST, &gTIMER_0Backup, false);
+	retStatus &= DL_TimerG_restoreConfiguration(PWM_DAC_X_INST, &gPWM_DAC_XBackup, false);
+	retStatus &= DL_TimerA_restoreConfiguration(PWM_DAC_Y_INST, &gPWM_DAC_YBackup, false);
 
     return retStatus;
 }
@@ -92,6 +102,8 @@ SYSCONFIG_WEAK void SYSCFG_DL_initPower(void)
     DL_GPIO_reset(GPIOA);
     DL_GPIO_reset(GPIOB);
     DL_TimerA_reset(TIMER_0_INST);
+    DL_TimerG_reset(PWM_DAC_X_INST);
+    DL_TimerA_reset(PWM_DAC_Y_INST);
     DL_I2C_reset(I2C_0_INST);
     DL_UART_Main_reset(UART_0_INST);
     DL_UART_Main_reset(UART_1_INST);
@@ -102,6 +114,8 @@ SYSCONFIG_WEAK void SYSCFG_DL_initPower(void)
     DL_GPIO_enablePower(GPIOA);
     DL_GPIO_enablePower(GPIOB);
     DL_TimerA_enablePower(TIMER_0_INST);
+    DL_TimerG_enablePower(PWM_DAC_X_INST);
+    DL_TimerA_enablePower(PWM_DAC_Y_INST);
     DL_I2C_enablePower(I2C_0_INST);
     DL_UART_Main_enablePower(UART_0_INST);
     DL_UART_Main_enablePower(UART_1_INST);
@@ -118,17 +132,14 @@ SYSCONFIG_WEAK void SYSCFG_DL_GPIO_init(void)
     DL_GPIO_initPeripheralAnalogFunction(GPIO_HFXOUT_IOMUX);
     DL_GPIO_initPeripheralAnalogFunction(GPIO_ADC1_C0_IOMUX);
     DL_GPIO_initPeripheralAnalogFunction(GPIO_ADC1_C1_IOMUX);
+    DL_GPIO_initPeripheralOutputFunction(
+        GPIO_PWM_DAC_X_IOMUX, GPIO_PWM_DAC_X_IOMUX_FUNC);
+    DL_GPIO_initPeripheralOutputFunction(
+        GPIO_PWM_DAC_Y_IOMUX, GPIO_PWM_DAC_Y_IOMUX_FUNC);
+    DL_GPIO_enableOutput(GPIO_PWM_DAC_X_PORT, GPIO_PWM_DAC_X_PIN);
+    DL_GPIO_enableOutput(GPIO_PWM_DAC_Y_PORT, GPIO_PWM_DAC_Y_PIN);
 
-    DL_GPIO_initPeripheralInputFunctionFeatures(GPIO_I2C_0_IOMUX_SDA,
-        GPIO_I2C_0_IOMUX_SDA_FUNC, DL_GPIO_INVERSION_DISABLE,
-        DL_GPIO_RESISTOR_NONE, DL_GPIO_HYSTERESIS_DISABLE,
-        DL_GPIO_WAKEUP_DISABLE);
-    DL_GPIO_initPeripheralInputFunctionFeatures(GPIO_I2C_0_IOMUX_SCL,
-        GPIO_I2C_0_IOMUX_SCL_FUNC, DL_GPIO_INVERSION_DISABLE,
-        DL_GPIO_RESISTOR_NONE, DL_GPIO_HYSTERESIS_DISABLE,
-        DL_GPIO_WAKEUP_DISABLE);
-    DL_GPIO_enableHiZ(GPIO_I2C_0_IOMUX_SDA);
-    DL_GPIO_enableHiZ(GPIO_I2C_0_IOMUX_SCL);
+    /* I2C0 SDA/SCL pin mux intentionally disabled in this project. */
 
     DL_GPIO_initPeripheralOutputFunction(
         GPIO_UART_0_IOMUX_TX, GPIO_UART_0_IOMUX_TX_FUNC);
@@ -424,6 +435,66 @@ SYSCONFIG_WEAK void SYSCFG_DL_ADC1_init(void)
     DL_ADC12_setPowerDownMode(ADC1_INST,DL_ADC12_POWER_DOWN_MODE_MANUAL);
     DL_ADC12_setSampleTime0(ADC1_INST,100);
     DL_ADC12_enableConversions(ADC1_INST);
+}
+
+/* PWM_DAC_Y (PB18) via TIMA1, BUSCLK/1 */
+static const DL_TimerA_ClockConfig gPWM_DAC_YClockConfig = {
+    .clockSel    = DL_TIMER_CLOCK_BUSCLK,
+    .divideRatio = DL_TIMER_CLOCK_DIVIDE_1,
+    .prescale    = 0U,
+};
+
+static const DL_TimerA_PWMConfig gPWM_DAC_YConfig = {
+    .pwmMode = DL_TIMER_PWM_MODE_EDGE_ALIGN_UP,
+    .period = PWM_DAC_Y_INST_LOAD_VALUE,
+    .isTimerWithFourCC = true,
+    .startTimer = DL_TIMER_STOP,
+};
+
+SYSCONFIG_WEAK void SYSCFG_DL_PWM_DAC_Y_init(void) {
+    DL_TimerA_setClockConfig(PWM_DAC_Y_INST,
+        (DL_TimerA_ClockConfig *) &gPWM_DAC_YClockConfig);
+    DL_TimerA_initPWMMode(PWM_DAC_Y_INST,
+        (DL_TimerA_PWMConfig *) &gPWM_DAC_YConfig);
+
+    DL_TimerA_setCaptureCompareOutCtl(PWM_DAC_Y_INST, DL_TIMER_CC_OCTL_INIT_VAL_LOW,
+        DL_TIMER_CC_OCTL_INV_OUT_DISABLED, DL_TIMER_CC_OCTL_SRC_FUNCVAL,
+        GPIO_PWM_DAC_Y_IDX);
+    DL_TimerA_setCaptCompUpdateMethod(
+        PWM_DAC_Y_INST, DL_TIMER_CC_UPDATE_METHOD_IMMEDIATE, GPIO_PWM_DAC_Y_IDX);
+    DL_TimerA_setCaptureCompareValue(PWM_DAC_Y_INST, 0U, GPIO_PWM_DAC_Y_IDX);
+    DL_TimerA_setCCPDirection(PWM_DAC_Y_INST, DL_TIMER_CC1_OUTPUT);
+    DL_TimerA_enableClock(PWM_DAC_Y_INST);
+    DL_TimerA_startCounter(PWM_DAC_Y_INST);
+}
+
+/* PWM_DAC_X (PA18) via TIMG7, BUSCLK/1, 40MHz / 4096 ~= 9.77kHz */
+static const DL_TimerG_ClockConfig gPWM_DAC_XClockConfig = {
+    .clockSel = DL_TIMER_CLOCK_BUSCLK,
+    .divideRatio = DL_TIMER_CLOCK_DIVIDE_1,
+    .prescale = 0U,
+};
+
+static const DL_TimerG_PWMConfig gPWM_DAC_XConfig = {
+    .pwmMode = DL_TIMER_PWM_MODE_EDGE_ALIGN_UP,
+    .period = PWM_DAC_X_INST_LOAD_VALUE,
+    .startTimer = DL_TIMER_STOP,
+};
+
+SYSCONFIG_WEAK void SYSCFG_DL_PWM_DAC_X_init(void) {
+    DL_TimerG_setClockConfig(PWM_DAC_X_INST,
+        (DL_TimerG_ClockConfig *) &gPWM_DAC_XClockConfig);
+    DL_TimerG_initPWMMode(PWM_DAC_X_INST,
+        (DL_TimerG_PWMConfig *) &gPWM_DAC_XConfig);
+    DL_TimerG_setCaptureCompareOutCtl(PWM_DAC_X_INST, DL_TIMER_CC_OCTL_INIT_VAL_LOW,
+        DL_TIMER_CC_OCTL_INV_OUT_DISABLED, DL_TIMER_CC_OCTL_SRC_FUNCVAL,
+        GPIO_PWM_DAC_X_IDX);
+    DL_TimerG_setCaptCompUpdateMethod(
+        PWM_DAC_X_INST, DL_TIMER_CC_UPDATE_METHOD_IMMEDIATE, GPIO_PWM_DAC_X_IDX);
+    DL_TimerG_setCaptureCompareValue(PWM_DAC_X_INST, 0U, GPIO_PWM_DAC_X_IDX);
+    DL_TimerG_setCCPDirection(PWM_DAC_X_INST, DL_TIMER_CC1_OUTPUT);
+    DL_TimerG_enableClock(PWM_DAC_X_INST);
+    DL_TimerG_startCounter(PWM_DAC_X_INST);
 }
 
 static const DL_DMA_Config gDMA_CH0Config = {
