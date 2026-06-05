@@ -104,7 +104,7 @@ extern "C" {
 #define PWM_DAC_Y_INST                                                    (TIMA1)
 #define PWM_DAC_Y_INST_IRQHandler                                TIMA1_IRQHandler
 #define PWM_DAC_Y_INST_INT_IRQN                                  (TIMA1_INT_IRQn)
-#define PWM_DAC_Y_INST_CLK_FREQ                                           40000000
+#define PWM_DAC_Y_INST_CLK_FREQ                                           10000000
 #define PWM_DAC_Y_INST_LOAD_VALUE                                         (4095U)
 #define GPIO_PWM_DAC_Y_PORT                                                GPIOB
 #define GPIO_PWM_DAC_Y_PIN                                        DL_GPIO_PIN_18
