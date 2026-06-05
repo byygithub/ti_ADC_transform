@@ -10,11 +10,24 @@ static void dbg_printf(const char *fmt, ...)
 {
     char buf[128];
     va_list ap;
-    // 把可变参数格式化到本地缓冲区，再统一走串口发送
+
+    // 把可变参数格式化到本地缓冲区，再统一走 UART0 打印。
     va_start(ap, fmt);
     vsnprintf(buf, sizeof(buf), fmt, ap);
     va_end(ap);
     Platform_uartDebugPrint(buf);
+}
+
+static const char *cmdDirString(char cmd)
+{
+    switch (cmd) {
+    case 'F': return "F(CMD)";
+    case 'B': return "B(CMD)";
+    case 'L': return "L(CMD)";
+    case 'R': return "R(CMD)";
+    case 'S':
+    default:  return "S(CMD)";
+    }
 }
 
 int main(void)
@@ -37,58 +50,69 @@ int main(void)
     char last_joy_dir = 'S';
 
     Platform_init();
-    // 初始化控制状态（档位、速度比例、默认命令等）
+
+    // 初始化控制状态：默认停止、最高档、摇杆中位。
     AppControl_init(&cfg, &state);
     Platform_delayMs(100U);
     dbg_printf("START\r\n");
 
     while (1) {
-        // 轮询取出串口命令字符（由中断接收缓冲），并更新控制状态机
+        bool force_active;
+
+        // 取出 UART 中断收到的命令字符。F/B/L/R/S 会强制输出 0.5s。
         while (Platform_popCommand(&cmd)) {
             AppControl_handleCommand(&state, cmd);
-            if (cmd == 'F' || cmd == 'B' || cmd == 'L' || cmd == 'R' || cmd == 'S') {
+            if ((cmd == 'F') || (cmd == 'B') || (cmd == 'L') ||
+                (cmd == 'R') || (cmd == 'S')) {
                 forced_cmd = cmd;
-                forced_ticks = 5U; // 主循环 100ms 一次，持续 0.5s
+                forced_ticks = 5U; // 主循环 100ms 一次，持续 0.5s。
             }
         }
 
-        // ADC 采样（保持原有逻辑，不改动）
+        // ADC 采样：保持原通道和原读取方式。
         if (Platform_adcRead(&sample) == false) {
             dbg_printf("adc read failed\r\n");
             Platform_delayMs(100U);
             continue;
         }
 
-        // 一阶低通滤波：抑制抖动（新值权重 1/4）
+        // 一阶低通滤波：新值权重 1/4，用于摇杆模式抗抖。
         filt_x = (uint16_t)(((uint32_t)filt_x * 3U + sample.adc_x) / 4U);
         filt_y = (uint16_t)(((uint32_t)filt_y * 3U + sample.adc_y) / 4U);
 
-        // 若收到方向命令，则在 0.5s 内强制按命令输出，忽略摇杆输入
-        if (forced_ticks > 0U) {
+        force_active = (forced_ticks > 0U);
+        if (force_active) {
+            // 强制命令期间忽略摇杆，把输入置中后只按命令计算 PWM 输出。
             state.x_raw = cfg.joy_center;
             state.y_raw = cfg.joy_center;
             state.command = forced_cmd;
             forced_ticks--;
         } else {
-            // 正常模式：使用摇杆输入
+            // 正常模式使用摇杆输入。
             state.x_raw = filt_x;
             state.y_raw = filt_y;
         }
+
         AppControl_computeOutput(&cfg, &state, &out);
 
-        // 输出到双路 PWM（外接 RC 后可视作“模拟电压”）
+        // 输出到双路 PWM，外接 RC 后可视作模拟电压。
         Platform_dacWrite(out.dac_x, out.dac_y);
 
-        // 方向判定打印：人工接管优先，否则显示当前串口命令方向
-        if ((filt_x > (cfg.joy_center + cfg.deadzone) || filt_x < (cfg.joy_center - cfg.deadzone)) ||
-            (filt_y > (cfg.joy_center + cfg.deadzone) || filt_y < (cfg.joy_center - cfg.deadzone))) {
-            // 方向判断使用滤波值，并加“轴向滞回”减少 F/L、B/R 抖动
-            int32_t dx = (int32_t)filt_x - (int32_t)cfg.joy_center;
-            int32_t dy = (int32_t)filt_y - (int32_t)cfg.joy_center;
+        if (force_active) {
+            // 强制命令优先显示，避免日志看起来像仍然被 JOY 接管。
+            last_joy_dir = 'S';
+            dir_str = cmdDirString(forced_cmd);
+        } else if ((filt_x > (cfg.joy_center + cfg.deadzone) ||
+                    filt_x < (cfg.joy_center - cfg.deadzone)) ||
+                   (filt_y > (cfg.joy_center + cfg.deadzone) ||
+                    filt_y < (cfg.joy_center - cfg.deadzone))) {
+            int32_t dx = (int32_t) filt_x - (int32_t) cfg.joy_center;
+            int32_t dy = (int32_t) filt_y - (int32_t) cfg.joy_center;
             int32_t adx = (dx >= 0) ? dx : -dx;
             int32_t ady = (dy >= 0) ? dy : -dy;
             int32_t axis_margin = 120;
 
+            // 轴向滞回：只有某轴明显更大时才切换方向，减少 F/L、B/R 抖动。
             if ((ady - adx) > axis_margin) {
                 last_joy_dir = (dy < 0) ? 'F' : 'B';
             } else if ((adx - ady) > axis_margin) {
@@ -101,7 +125,6 @@ int main(void)
             case 'L': dir_str = "L(JOY)"; break;
             case 'R': dir_str = "R(JOY)"; break;
             default:
-                // 首次进来且还没拉开轴差时，按当前主轴给一个初值
                 if (ady >= adx) {
                     dir_str = (dy < 0) ? "F(JOY)" : "B(JOY)";
                     last_joy_dir = (dy < 0) ? 'F' : 'B';
@@ -113,18 +136,17 @@ int main(void)
             }
         } else {
             last_joy_dir = 'S';
-            switch (state.command) {
-            case 'F': dir_str = "F(CMD)"; break;
-            case 'B': dir_str = "B(CMD)"; break;
-            case 'L': dir_str = "L(CMD)"; break;
-            case 'R': dir_str = "R(CMD)"; break;
-            case 'S':
-            default:  dir_str = "S(CMD)"; break;
-            }
+            dir_str = cmdDirString(state.command);
         }
 
         dbg_printf("adc_x:%u,adc_y:%u,dac_x:%u,dac_y:%u,dir:%s\r\n",
                    sample.adc_x, sample.adc_y, out.dac_x, out.dac_y, dir_str);
+
+        if ((force_active == true) && (forced_ticks == 0U)) {
+            state.command = 'S';
+            forced_cmd = 'S';
+        }
+
         Platform_delayMs(100U);
     }
 }

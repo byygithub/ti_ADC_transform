@@ -1,19 +1,20 @@
 Dependencies for Project 'wheelchair_ti', Target 'wheelchair_ti': (DO NOT MODIFY !)
-F (.\src\main.c)(0x6A042EBA)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-D__EVAL -gdwarf-3 -O2 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -I ./inc -I ./Config -I ./source -I ./source/third_party/CMSIS/Core/Include -I ./source/ti/driverlib -I ./source/ti/driverlib/m0p-I./RTE/_wheelchair_ti-IC:/Keil_v5/ARM/CMSIS/Include-D__UVISION_VERSION="526" -D__MSPM0G3507__ -D__MSPM0G3507__-o ./objects/main.o -MD)
+F (.\src\main.c)(0x6A215088)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-D__EVAL -gdwarf-3 -O2 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -I ./inc -I ./Config -I ./source -I ./source/third_party/CMSIS/Core/Include -I ./source/ti/driverlib -I ./source/ti/driverlib/m0p-I./RTE/_wheelchair_ti-IC:/Keil_v5/ARM/CMSIS/Include-D__UVISION_VERSION="526" -D__MSPM0G3507__ -D__MSPM0G3507__-o ./objects/main.o -MD)
 I (C:\Keil_v5\ARM\ARMCLANG\include\stdbool.h)(0x5AB0B858)
 I (C:\Keil_v5\ARM\ARMCLANG\include\stdint.h)(0x5AB0B844)
 I (C:\Keil_v5\ARM\ARMCLANG\include\stdio.h)(0x5AB0B854)
 I (C:\Keil_v5\ARM\ARMCLANG\include\stdarg.h)(0x5AB0B858)
-I (inc\platform_mspm0.h)(0x6A019B13)
-F (.\src\app_control.c)(0x6A01CFC0)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-D__EVAL -gdwarf-3 -O2 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -I ./inc -I ./Config -I ./source -I ./source/third_party/CMSIS/Core/Include -I ./source/ti/driverlib -I ./source/ti/driverlib/m0p-I./RTE/_wheelchair_ti-IC:/Keil_v5/ARM/CMSIS/Include-D__UVISION_VERSION="526" -D__MSPM0G3507__ -D__MSPM0G3507__-o ./objects/app_control.o -MD)
-I (inc\app_control.h)(0x6A01D139)
+I (inc\platform_mspm0.h)(0x6A1128C9)
+I (inc\app_control.h)(0x6A0C0A77)
+F (.\src\app_control.c)(0x6A21503B)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-D__EVAL -gdwarf-3 -O2 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -I ./inc -I ./Config -I ./source -I ./source/third_party/CMSIS/Core/Include -I ./source/ti/driverlib -I ./source/ti/driverlib/m0p-I./RTE/_wheelchair_ti-IC:/Keil_v5/ARM/CMSIS/Include-D__UVISION_VERSION="526" -D__MSPM0G3507__ -D__MSPM0G3507__-o ./objects/app_control.o -MD)
+I (inc\app_control.h)(0x6A0C0A77)
 I (C:\Keil_v5\ARM\ARMCLANG\include\stdint.h)(0x5AB0B844)
-F (.\src\platform_mspm0.c)(0x6A0428CD)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-D__EVAL -gdwarf-3 -O2 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -I ./inc -I ./Config -I ./source -I ./source/third_party/CMSIS/Core/Include -I ./source/ti/driverlib -I ./source/ti/driverlib/m0p-I./RTE/_wheelchair_ti-IC:/Keil_v5/ARM/CMSIS/Include-D__UVISION_VERSION="526" -D__MSPM0G3507__ -D__MSPM0G3507__-o ./objects/platform_mspm0.o -MD)
-I (inc\platform_mspm0.h)(0x6A019B13)
+F (.\src\platform_mspm0.c)(0x6A214FDE)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-D__EVAL -gdwarf-3 -O2 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -I ./inc -I ./Config -I ./source -I ./source/third_party/CMSIS/Core/Include -I ./source/ti/driverlib -I ./source/ti/driverlib/m0p-I./RTE/_wheelchair_ti-IC:/Keil_v5/ARM/CMSIS/Include-D__UVISION_VERSION="526" -D__MSPM0G3507__ -D__MSPM0G3507__-o ./objects/platform_mspm0.o -MD)
+I (inc\platform_mspm0.h)(0x6A1128C9)
 I (C:\Keil_v5\ARM\ARMCLANG\include\stdbool.h)(0x5AB0B858)
 I (C:\Keil_v5\ARM\ARMCLANG\include\stdint.h)(0x5AB0B844)
-I (inc\wheelchair_ti_port.h)(0x6A01D7B8)
-I (Config\ti_msp_dl_config.h)(0x6A042A56)
+I (inc\wheelchair_ti_port.h)(0x6A0433B3)
+I (Config\ti_msp_dl_config.h)(0x6A0BFCFA)
 I (source\ti\devices\msp\msp.h)(0x6889C922)
 I (source\ti\devices\DeviceFamily.h)(0x6889C922)
 I (source\ti\devices\msp\m0p\mspm0g350x.h)(0x6889C922)
@@ -94,12 +95,12 @@ I (source\ti\driverlib\dl_wwdt.h)(0x6889C926)
 I (source\ti\driverlib\m0p\dl_interrupt.h)(0x6889C92C)
 I (source\ti\driverlib\m0p\dl_systick.h)(0x6889C92C)
 I (C:\Keil_v5\ARM\ARMCLANG\include\stdio.h)(0x5AB0B854)
-F (.\inc\app_control.h)(0x6A01D139)()
-F (.\inc\platform_mspm0.h)(0x6A019B13)()
-F (.\inc\wheelchair_ti_port.h)(0x6A01D7B8)()
-F (.\Config\ti_msp_dl_config.h)(0x6A042A56)()
-F (.\Config\ti_msp_dl_config.c)(0x6A042E49)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-D__EVAL -gdwarf-3 -O2 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -I ./inc -I ./Config -I ./source -I ./source/third_party/CMSIS/Core/Include -I ./source/ti/driverlib -I ./source/ti/driverlib/m0p-I./RTE/_wheelchair_ti-IC:/Keil_v5/ARM/CMSIS/Include-D__UVISION_VERSION="526" -D__MSPM0G3507__ -D__MSPM0G3507__-o ./objects/ti_msp_dl_config.o -MD)
-I (Config\ti_msp_dl_config.h)(0x6A042A56)
+F (.\inc\app_control.h)(0x6A0C0A77)()
+F (.\inc\platform_mspm0.h)(0x6A1128C9)()
+F (.\inc\wheelchair_ti_port.h)(0x6A0433B3)()
+F (.\Config\ti_msp_dl_config.h)(0x6A0BFCFA)()
+F (.\Config\ti_msp_dl_config.c)(0x6A0BF0CC)(-xc -std=c99 --target=arm-arm-none-eabi -mcpu=cortex-m0plus -c-fno-rtti -funsigned-char -fshort-enums -fshort-wchar-D__EVAL -gdwarf-3 -O2 -ffunction-sections -Wno-packed -Wno-missing-variable-declarations -Wno-missing-prototypes -Wno-missing-noreturn -Wno-sign-conversion -Wno-nonportable-include-path -Wno-reserved-id-macro -Wno-unused-macros -Wno-documentation-unknown-command -Wno-documentation -Wno-license-management -Wno-parentheses-equality -I ./inc -I ./Config -I ./source -I ./source/third_party/CMSIS/Core/Include -I ./source/ti/driverlib -I ./source/ti/driverlib/m0p-I./RTE/_wheelchair_ti-IC:/Keil_v5/ARM/CMSIS/Include-D__UVISION_VERSION="526" -D__MSPM0G3507__ -D__MSPM0G3507__-o ./objects/ti_msp_dl_config.o -MD)
+I (Config\ti_msp_dl_config.h)(0x6A0BFCFA)
 I (source\ti\devices\msp\msp.h)(0x6889C922)
 I (source\ti\devices\DeviceFamily.h)(0x6889C922)
 I (source\ti\devices\msp\m0p\mspm0g350x.h)(0x6889C922)

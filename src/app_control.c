@@ -2,10 +2,10 @@
 
 void AppControl_init(const AppControlConfig *cfg, AppControlState *state)
 {
-    state->x_raw = JOY_CENTER;
-    state->y_raw = JOY_CENTER;
+    state->x_raw = cfg->joy_center;
+    state->y_raw = cfg->joy_center;
     state->command = 'S';
-    state->gear = 3;
+    state->gear = 3U;
     state->speed_ratio = 1.0f;
 }
 
@@ -19,16 +19,23 @@ void AppControl_handleCommand(AppControlState *state, char cmd)
         if (state->gear < 3U) {
             state->gear++;
         }
-    } else if (cmd == 'F' || cmd == 'B' || cmd == 'L' || cmd == 'R' || cmd == 'S') {
+    } else if ((cmd == 'F') || (cmd == 'B') || (cmd == 'L') ||
+               (cmd == 'R') || (cmd == 'S')) {
         state->command = cmd;
     } else {
         return;
     }
 
     switch (state->gear) {
-        case 1: state->speed_ratio = 0.3f; break;
-        case 2: state->speed_ratio = 0.6f; break;
-        default: state->speed_ratio = 1.0f; break;
+    case 1U:
+        state->speed_ratio = 0.3f;
+        break;
+    case 2U:
+        state->speed_ratio = 0.6f;
+        break;
+    default:
+        state->speed_ratio = 1.0f;
+        break;
     }
 }
 
@@ -39,50 +46,45 @@ void AppControl_computeOutput(const AppControlConfig *cfg,
     const uint16_t x_raw = state->x_raw;
     const uint16_t y_raw = state->y_raw;
 
-    out->dac_x = JOY_CENTER;
-    out->dac_y = JOY_CENTER;
+    out->dac_x = cfg->joy_center;
+    out->dac_y = cfg->joy_center;
 
-    // 安全仲裁逻辑：检查摇杆是否在死区外
-    if ((x_raw > JOY_CENTER + DEADZONE || x_raw < JOY_CENTER - DEADZONE) ||
-        (y_raw > JOY_CENTER + DEADZONE || y_raw < JOY_CENTER - DEADZONE))
-    {
-        // 状态A：人工接管
+    // 摇杆离开死区时直接接管输出。
+    if (((x_raw > (cfg->joy_center + cfg->deadzone)) ||
+         (x_raw < (cfg->joy_center - cfg->deadzone))) ||
+        ((y_raw > (cfg->joy_center + cfg->deadzone)) ||
+         (y_raw < (cfg->joy_center - cfg->deadzone)))) {
         out->dac_x = x_raw;
         out->dac_y = y_raw;
         return;
     }
-    else
+
+    // 摇杆在死区内时使用串口命令输出。
     {
-        // 状态B：语音/命令控制
-        uint16_t val_fast_side = (uint16_t)(DEV_DOWN * state->speed_ratio);
+        uint16_t val_fast_side = (uint16_t) (cfg->dev_down * state->speed_ratio);
 
-        switch (state->command)
-        {
-            case 'F': // 前进
-                out->dac_x = JOY_CENTER; 
-                out->dac_y = JOY_CENTER - val_fast_side; 
-                break;
-
-            case 'B': // 后退
-                out->dac_x = JOY_CENTER; 
-                out->dac_y = JOY_CENTER + DEV_UP; 
-                break;
-
-            case 'L': // 左转
-                out->dac_x = JOY_CENTER - val_fast_side; 
-                out->dac_y = JOY_CENTER; 
-                break;
-
-            case 'R': // 右转
-                out->dac_x = JOY_CENTER + DEV_UP; 
-                out->dac_y = JOY_CENTER; 
-                break;
-
-            case 'S': // 停止
-            default:
-                out->dac_x = JOY_CENTER; 
-                out->dac_y = JOY_CENTER; 
-                break;
+        switch (state->command) {
+        case 'F':
+            out->dac_x = cfg->joy_center;
+            out->dac_y = cfg->joy_center - val_fast_side;
+            break;
+        case 'B':
+            out->dac_x = cfg->joy_center;
+            out->dac_y = cfg->joy_center + cfg->dev_up;
+            break;
+        case 'L':
+            out->dac_x = cfg->joy_center - val_fast_side;
+            out->dac_y = cfg->joy_center;
+            break;
+        case 'R':
+            out->dac_x = cfg->joy_center + cfg->dev_up;
+            out->dac_y = cfg->joy_center;
+            break;
+        case 'S':
+        default:
+            out->dac_x = cfg->joy_center;
+            out->dac_y = cfg->joy_center;
+            break;
         }
     }
 }
